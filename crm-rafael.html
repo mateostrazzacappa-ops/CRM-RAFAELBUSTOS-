@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM · Rafael Bustos Allende</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── TOKENS: DARK ──────────────────────────────────────── */
+    html[data-theme="dark"] {
+      --bg:     #0D1117;
+      --sur:    #161B22;
+      --sur2:   #1C2128;
+      --sur3:   #21262D;
+      --bdr:    #30363D;
+      --bdr2:   #3A404A;
+      --t1:     #E6EDF3;
+      --t2:     #8B949E;
+      --t3:     #484F58;
+      --ac:     #2F81F7;
+      --ac2:    #58A6FF;
+      --ac-bg:  rgba(47,129,247,.12);
+      --ac-bdr: rgba(47,129,247,.3);
+      --red:    #F85149;
+      --red-bg: rgba(248,81,73,.1);
+      --red-bdr:rgba(248,81,73,.25);
+      --header-bg: rgba(13,17,23,.85);
+
+      --s-nuevo:    #58A6FF; --s-nuevo-bg:    rgba(88,166,255,.1);  --s-nuevo-bdr:    rgba(88,166,255,.25);
+      --s-seguim:   #E3B341; --s-seguim-bg:   rgba(227,179,65,.1);  --s-seguim-bdr:   rgba(227,179,65,.25);
+      --s-inter:    #3FB950; --s-inter-bg:    rgba(63,185,80,.1);   --s-inter-bdr:    rgba(63,185,80,.25);
+      --s-cerrado:  #26C6DA; --s-cerrado-bg:  rgba(38,198,218,.1);  --s-cerrado-bdr:  rgba(38,198,218,.25);
+      --s-noint:    #6E7681; --s-noint-bg:    rgba(110,118,129,.1); --s-noint-bdr:    rgba(110,118,129,.2);
+    }
+
+    /* ── TOKENS: LIGHT ─────────────────────────────────────── */
+    html[data-theme="light"] {
+      --bg:     #F6F8FA;
+      --sur:    #FFFFFF;
+      --sur2:   #F0F2F5;
+      --sur3:   #E8EBF0;
+      --bdr:    #D0D7DE;
+      --bdr2:   #BDC4CC;
+      --t1:     #1F2328;
+      --t2:     #656D76;
+      --t3:     #9198A1;
+      --ac:     #0969DA;
+      --ac2:    #2F81F7;
+      --ac-bg:  rgba(9,105,218,.08);
+      --ac-bdr: rgba(9,105,218,.25);
+      --red:    #CF222E;
+      --red-bg: rgba(207,34,46,.08);
+      --red-bdr:rgba(207,34,46,.22);
+      --header-bg: rgba(246,248,250,.92);
+
+      --s-nuevo:    #0969DA; --s-nuevo-bg:    rgba(9,105,218,.08);   --s-nuevo-bdr:    rgba(9,105,218,.2);
+      --s-seguim:   #9A6700; --s-seguim-bg:   rgba(154,103,0,.08);   --s-seguim-bdr:   rgba(154,103,0,.2);
+      --s-inter:    #1A7F37; --s-inter-bg:    rgba(26,127,55,.08);   --s-inter-bdr:    rgba(26,127,55,.2);
+      --s-cerrado:  #0E7490; --s-cerrado-bg:  rgba(14,116,144,.08);  --s-cerrado-bdr:  rgba(14,116,144,.2);
+      --s-noint:    #57606A; --s-noint-bg:    rgba(87,96,106,.08);   --s-noint-bdr:    rgba(87,96,106,.18);
+    }
+
+    html, body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg); color: var(--t1);
+      min-height: 100vh; font-size: 14px;
+      transition: background .2s, color .2s;
+    }
+
+    /* ── HEADER ────────────────────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--bdr);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .h-left { display: flex; align-items: center; gap: 1rem; }
+    .h-logo {
+      display: flex; align-items: center; gap: .6rem;
+      text-decoration: none;
+    }
+    .h-logo-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--ac);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 800; color: #fff; letter-spacing: -.01em;
+      flex-shrink: 0;
+    }
+    .h-name { font-size: .95rem; font-weight: 700; color: var(--t1); }
+    .h-sub  { font-size: .72rem; color: var(--t3); font-weight: 400; }
+
+    .h-right { display: flex; align-items: center; gap: .6rem; }
+
+    .btn-theme {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--sur2); border: 1px solid var(--bdr);
+      border-radius: 8px; cursor: pointer; color: var(--t2);
+      transition: all .15s; flex-shrink: 0;
+    }
+    .btn-theme:hover { color: var(--t1); border-color: var(--bdr2); }
+
+    .btn-drive {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .42rem .9rem;
+      background: var(--sur2); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t2);
+      font-family: 'Outfit', sans-serif; font-size: .8rem; font-weight: 500;
+      text-decoration: none; white-space: nowrap;
+      transition: all .15s;
+    }
+    .btn-drive:hover { color: var(--t1); border-color: var(--bdr2); }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .46rem 1.1rem;
+      background: var(--ac); border: none;
+      border-radius: 8px; color: #fff;
+      font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: opacity .15s, transform .1s, box-shadow .15s;
+      box-shadow: 0 2px 8px rgba(47,129,247,.3);
+    }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(47,129,247,.4); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* ── MAIN ──────────────────────────────────────────────── */
+    main { max-width: 1320px; margin: 0 auto; padding: 1.75rem 2rem; }
+
+    /* ── STATS GRID ────────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .85rem; margin-bottom: 1.6rem;
+    }
+
+    .sc {
+      background: var(--sur); border: 1px solid var(--bdr);
+      border-radius: 12px; padding: 1.1rem 1.25rem;
+      position: relative; overflow: hidden;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .sc:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,.12); border-color: var(--bdr2); }
+    .sc-label { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--t3); margin-bottom: .55rem; }
+    .sc-val   { font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--t1); }
+    .sc-sub   { font-size: .72rem; color: var(--t3); margin-top: .35rem; }
+    .sc-bar   { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0; }
+
+    .sc.c-blue   .sc-bar { background: var(--ac); }
+    .sc.c-blue   .sc-val { color: var(--ac2); }
+    .sc.c-amber  .sc-bar { background: var(--s-seguim); }
+    .sc.c-green  .sc-bar { background: var(--s-inter); }
+    .sc.c-teal   .sc-bar { background: var(--s-cerrado); }
+    .sc.c-red    .sc-bar { background: var(--red); }
+    .sc.c-red    .sc-val { color: var(--red); }
+
+    /* ── FILTERS / TOOLBAR ─────────────────────────────────── */
+    .toolbar {
+      display: flex; gap: .65rem; margin-bottom: .75rem; flex-wrap: wrap; align-items: center;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 220px; }
+    .search-icon { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--t3); pointer-events: none; }
+    .search-inp {
+      width: 100%; padding: .6rem .75rem .6rem 2.4rem;
+      background: var(--sur); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t1);
+      font-family: 'Outfit', sans-serif; font-size: .88rem; font-weight: 400;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .search-inp::placeholder { color: var(--t3); }
+    .search-inp:focus { border-color: var(--ac-bdr); box-shadow: 0 0 0 3px var(--ac-bg); }
+
+    .fsel {
+      padding: .6rem .85rem;
+      background: var(--sur); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t2);
+      font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 400;
+      cursor: pointer; outline: none; transition: border-color .15s;
+    }
+    .fsel:focus { border-color: var(--ac-bdr); }
+    .fsel option { background: var(--sur2); }
+
+    /* Date quick-filter pills */
+    .date-pills { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .dpill {
+      padding: .32rem .85rem;
+      background: var(--sur); border: 1px solid var(--bdr);
+      border-radius: 999px; font-family: 'Outfit', sans-serif;
+      font-size: .78rem; font-weight: 500; color: var(--t2);
+      cursor: pointer; transition: all .15s; white-space: nowrap;
+    }
+    .dpill:hover { border-color: var(--bdr2); color: var(--t1); }
+    .dpill.active {
+      background: var(--ac-bg); border-color: var(--ac-bdr);
+      color: var(--ac2); font-weight: 600;
+    }
+    .dpill.red-pill.active { background: var(--red-bg); border-color: var(--red-bdr); color: var(--red); }
+
+    /* ── TABLE ─────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--sur); border: 1px solid var(--bdr);
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,.08);
+    }
+    .table-header {
+      padding: .8rem 1.2rem;
+      border-bottom: 1px solid var(--bdr);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--sur2);
+    }
+    .table-header-title { font-size: .8rem; font-weight: 600; color: var(--t2); }
+    .table-count { font-size: .75rem; color: var(--t3); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--sur2); }
+    th {
+      padding: .75rem 1.1rem;
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--t3); text-align: left;
+      border-bottom: 1px solid var(--bdr); white-space: nowrap;
+      cursor: pointer; user-select: none; transition: color .12s;
+    }
+    th:hover { color: var(--ac); }
+    th.sorted { color: var(--ac); }
+    .si { margin-left: .25rem; opacity: .35; }
+    th.sorted .si { opacity: 1; }
+    th:last-child { cursor: default; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--bdr);
+      box-shadow: inset 3px 0 0 transparent;
+      transition: background .1s, box-shadow .12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover {
+      background: var(--sur2);
+      box-shadow: inset 3px 0 0 var(--ac);
+    }
+    tbody tr.row-overdue:hover { box-shadow: inset 3px 0 0 var(--red); }
+    tbody tr.row-today:hover   { box-shadow: inset 3px 0 0 var(--s-inter); }
+
+    td { padding: .85rem 1.1rem; font-size: .88rem; vertical-align: middle; }
+
+    /* Name cell */
+    .td-name-wrap {}
+    .td-name { font-weight: 600; color: var(--t1); }
+    .td-obs  { font-size: .73rem; color: var(--t3); margin-top: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+    .td-tipo { font-size: .68rem; color: var(--t3); margin-top: .15rem; font-weight: 500; }
+
+    .td-phone { font-size: .8rem; color: var(--t2); font-weight: 400; letter-spacing: .01em; }
+    .td-origen { font-size: .75rem; color: var(--t3); }
+
+    .td-date { font-size: .8rem; color: var(--t2); white-space: nowrap; font-weight: 500; }
+    .td-date.overdue { color: var(--red); font-weight: 600; }
+    .td-date.today   { color: var(--s-inter); font-weight: 600; }
+
+    /* ── BADGES ────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      padding: .22rem .65rem; border-radius: 999px;
+      font-size: .71rem; font-weight: 600; letter-spacing: .03em;
+      white-space: nowrap; text-transform: uppercase;
+    }
+    .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+    .b-nuevo   { background: var(--s-nuevo-bg);   color: var(--s-nuevo);   border: 1px solid var(--s-nuevo-bdr); }
+    .b-seguim  { background: var(--s-seguim-bg);  color: var(--s-seguim);  border: 1px solid var(--s-seguim-bdr); }
+    .b-inter   { background: var(--s-inter-bg);   color: var(--s-inter);   border: 1px solid var(--s-inter-bdr); }
+    .b-cerrado { background: var(--s-cerrado-bg); color: var(--s-cerrado); border: 1px solid var(--s-cerrado-bdr); }
+    .b-noint   { background: var(--s-noint-bg);   color: var(--s-noint);   border: 1px solid var(--s-noint-bdr); }
+
+    /* ── ACTION BUTTONS ────────────────────────────────────── */
+    .actions { display: flex; gap: .35rem; }
+    .bi {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--bdr);
+      border-radius: 6px; cursor: pointer; color: var(--t3);
+      transition: all .12s;
+    }
+    .bi:hover       { background: var(--ac-bg);  color: var(--ac);  border-color: var(--ac-bdr); }
+    .bi.del:hover   { background: var(--red-bg); color: var(--red); border-color: var(--red-bdr); }
+
+    /* ── EMPTY STATE ───────────────────────────────────────── */
+    .empty { text-align: center; padding: 4rem 1rem; color: var(--t3); }
+    .empty svg { width: 44px; height: 44px; margin: 0 auto 1rem; opacity: .3; display: block; }
+    .empty p { font-size: .88rem; }
+
+    /* ── MODAL BACKDROP ────────────────────────────────────── */
+    .mbd {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .mbd.open { display: flex; }
+
+    /* ── MODAL ─────────────────────────────────────────────── */
+    .modal {
+      background: var(--sur); border: 1px solid var(--bdr2);
+      border-radius: 14px; padding: 1.75rem;
+      width: 100%; max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.4);
+      animation: mIn .22s cubic-bezier(.34,1.4,.64,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-sm { max-width: 380px; }
+    @keyframes mIn {
+      from { transform: scale(.93) translateY(12px); opacity: 0; }
+      to   { transform: scale(1)   translateY(0);    opacity: 1; }
+    }
+
+    .mhd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .mhd h2 { font-size: 1.1rem; font-weight: 700; color: var(--t1); }
+    .mbtn-x {
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      background: var(--sur2); border: 1px solid var(--bdr); border-radius: 6px;
+      cursor: pointer; color: var(--t3); font-size: 1.05rem; line-height: 1;
+      transition: all .12s; flex-shrink: 0;
+    }
+    .mbtn-x:hover { color: var(--t1); }
+
+    /* Two-column grid in modal */
+    .fg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .fg-full  { grid-column: 1 / -1; }
+
+    .fg { margin-bottom: .85rem; }
+    .fg:last-of-type { margin-bottom: 0; }
+    .flabel {
+      display: block; margin-bottom: .35rem;
+      font-size: .7rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--t3);
+    }
+    .finput, .fselect, .ftextarea {
+      width: 100%; padding: .6rem .8rem;
+      background: var(--sur2); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t1);
+      font-family: 'Outfit', sans-serif; font-size: .88rem; font-weight: 400;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .finput::placeholder, .ftextarea::placeholder { color: var(--t3); }
+    .finput:focus, .fselect:focus, .ftextarea:focus {
+      border-color: var(--ac-bdr); box-shadow: 0 0 0 3px var(--ac-bg);
+    }
+    .fselect { cursor: pointer; }
+    .fselect option { background: var(--sur2); }
+    .ftextarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+    .mactions { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--bdr); }
+
+    .btn-ghost {
+      padding: .5rem 1rem; background: transparent;
+      border: 1px solid var(--bdr); border-radius: 8px; color: var(--t2);
+      font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 500;
+      cursor: pointer; transition: all .12s;
+    }
+    .btn-ghost:hover { background: var(--sur2); color: var(--t1); }
+
+    .btn-save {
+      padding: .5rem 1.25rem; background: var(--ac); border: none;
+      border-radius: 8px; color: #fff;
+      font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: opacity .12s, transform .1s, box-shadow .12s;
+      box-shadow: 0 2px 8px rgba(47,129,247,.3);
+    }
+    .btn-save:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+
+    .btn-del-ok {
+      padding: .5rem 1.2rem; background: var(--red); border: none;
+      border-radius: 8px; color: #fff;
+      font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: opacity .12s;
+    }
+    .btn-del-ok:hover { opacity: .88; }
+
+    .del-body { color: var(--t2); font-size: .9rem; line-height: 1.6; margin-bottom: .25rem; }
+    .del-body strong { color: var(--t1); }
+
+    /* ── TOAST ─────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999;
+      background: var(--sur2); border: 1px solid var(--bdr2);
+      border-left: 3px solid var(--ac);
+      color: var(--t1); padding: .75rem 1.1rem; border-radius: 8px;
+      font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25);
+      transform: translateY(80px) scale(.95); opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.4,.64,1);
+    }
+    #toast.show { transform: translateY(0) scale(1); opacity: 1; }
+
+    /* ── RESPONSIVE ────────────────────────────────────────── */
+    .hide-sm { }
+    @media (max-width: 1024px) { .stats { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      header { padding: 0 1rem; }
+      main { padding: 1.25rem 1rem; }
+      .fg-grid { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+      .toolbar { flex-direction: column; }
+    }
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .h-sub  { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="h-left">
+    <div class="h-logo">
+      <div class="h-logo-mark">RB</div>
+      <div>
+        <div class="h-name">Rafael Bustos Allende</div>
+        <div class="h-sub">TuObraSocialCBA · Equipo Sergio &amp; Romina</div>
+      </div>
+    </div>
+  </div>
+  <div class="h-right">
+    <button class="btn-theme" id="themeToggle" title="Cambiar tema" onclick="toggleTheme()">
+      <!-- sun icon -->
+      <svg id="iconSun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <!-- moon icon -->
+      <svg id="iconMoon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <a class="btn-drive" href="https://drive.google.com/drive/folders/1bm6j56r6Ev7KkKiWnwdxP3vJzSgdFA53" target="_blank" rel="noopener">
+      <svg width="13" height="13" viewBox="0 0 87.3 78" fill="currentColor">
+        <path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L28.7 50.4H0c0 1.55.4 3.1 1.2 4.5z" opacity=".7"/>
+        <path d="M43.65 25L29.7 1.4C28.35 2.2 27.2 3.3 26.4 4.7L1.2 45.9C.4 47.3 0 48.85 0 50.4h28.7z"/>
+        <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H58.6l6.1 11.7z" opacity=".7"/>
+        <path d="M43.65 25L57.6 1.4C56.25.6 54.7.2 53.1.2H34.2c-1.6 0-3.15.4-4.5 1.2z"/>
+        <path d="M58.6 50.4H28.7L14.75 76.8c1.35.8 2.9 1.2 4.5 1.2h49.8c1.6 0 3.15-.4 4.5-1.2z" opacity=".7"/>
+        <path d="M73.4 26.05l-12.6-21.8c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l14.95 25.4h28.65c0-1.55-.4-3.1-1.2-4.5z" opacity=".7"/>
+      </svg>
+      Drive del equipo
+    </a>
+    <button class="btn-primary" onclick="openModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo contacto
+    </button>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- Stats -->
+  <div class="stats" id="stats"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-inp" type="text" id="search" placeholder="Buscar por nombre, teléfono u observación…" oninput="render()" />
+    </div>
+    <select class="fsel" id="fEstado" onchange="render()">
+      <option value="">Todos los estados</option>
+      <option value="nuevo">Nuevo contacto</option>
+      <option value="seguim">En seguimiento</option>
+      <option value="inter">Interesado</option>
+      <option value="cerrado">Cerrado</option>
+      <option value="noint">No interesado</option>
+    </select>
+    <select class="fsel" id="fTipo" onchange="render()">
+      <option value="">Todos los tipos</option>
+      <option value="empleado">Empleado</option>
+      <option value="monotributista">Monotributista</option>
+      <option value="particular">Particular</option>
+    </select>
+    <select class="fsel" id="fOrigen" onchange="render()">
+      <option value="">Todos los orígenes</option>
+      <option value="whatsapp">WhatsApp</option>
+      <option value="instagram">Instagram</option>
+      <option value="referido">Referido</option>
+      <option value="llamada">Llamada</option>
+      <option value="otro">Otro</option>
+    </select>
+  </div>
+
+  <!-- Date filter pills -->
+  <div class="date-pills">
+    <button class="dpill active" data-df="all"     onclick="setDateFilter('all')">Todos</button>
+    <button class="dpill red-pill" data-df="overdue" onclick="setDateFilter('overdue')">⚠ Vencidos</button>
+    <button class="dpill" data-df="today"   onclick="setDateFilter('today')">Hoy</button>
+    <button class="dpill" data-df="week"    onclick="setDateFilter('week')">Próximos 7 días</button>
+    <button class="dpill" data-df="nodate"  onclick="setDateFilter('nodate')">Sin fecha</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-header-title">Contactos</span>
+      <span class="table-count" id="tableCount"></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('nombre')"  id="th-nombre">Nombre <span class="si">↕</span></th>
+          <th onclick="sortBy('tel')"     id="th-tel"    class="hide-sm">Teléfono <span class="si">↕</span></th>
+          <th onclick="sortBy('estado')"  id="th-estado">Estado <span class="si">↕</span></th>
+          <th onclick="sortBy('fecha')"   id="th-fecha">Seguimiento <span class="si">↕</span></th>
+          <th class="hide-sm">Origen</th>
+          <th style="width:80px;cursor:default"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ── MODAL: ADD / EDIT ── -->
+<div class="mbd" id="mbd" onclick="bdClose(event)">
+  <div class="modal">
+    <div class="mhd">
+      <h2 id="mTitle">Nuevo contacto</h2>
+      <button class="mbtn-x" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="fg-grid">
+      <!-- Nombre -->
+      <div class="fg fg-full">
+        <label class="flabel" for="fNombre">Nombre completo</label>
+        <input class="finput" type="text" id="fNombre" placeholder="Ej: Lucía Fernández" />
+      </div>
+      <!-- Teléfono -->
+      <div class="fg">
+        <label class="flabel" for="fTel">Teléfono</label>
+        <input class="finput" type="tel" id="fTel" placeholder="+54 9 351 123-4567" />
+      </div>
+      <!-- Estado -->
+      <div class="fg">
+        <label class="flabel" for="fEstadoM">Estado</label>
+        <select class="fselect" id="fEstadoM">
+          <option value="nuevo">Nuevo contacto</option>
+          <option value="seguim">En seguimiento</option>
+          <option value="inter">Interesado</option>
+          <option value="cerrado">Cerrado</option>
+          <option value="noint">No interesado</option>
+        </select>
+      </div>
+      <!-- Tipo -->
+      <div class="fg">
+        <label class="flabel" for="fTipoM">Tipo de perfil</label>
+        <select class="fselect" id="fTipoM">
+          <option value="">— Sin especificar —</option>
+          <option value="empleado">Empleado en relación de dependencia</option>
+          <option value="monotributista">Monotributista</option>
+          <option value="particular">Particular (sin obra social)</option>
+        </select>
+      </div>
+      <!-- Origen -->
+      <div class="fg">
+        <label class="flabel" for="fOrigenM">Origen del contacto</label>
+        <select class="fselect" id="fOrigenM">
+          <option value="">— Sin especificar —</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="instagram">Instagram</option>
+          <option value="referido">Referido</option>
+          <option value="llamada">Llamada</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <!-- Fecha -->
+      <div class="fg">
+        <label class="flabel" for="fFecha">Fecha de seguimiento</label>
+        <input class="finput" type="date" id="fFecha" />
+      </div>
+      <!-- Observaciones -->
+      <div class="fg fg-full">
+        <label class="flabel" for="fObs">Observaciones / Notas</label>
+        <textarea class="ftextarea" id="fObs" placeholder="Ej: Trabaja en OSDE, quiere comparar con Swiss Medical. Llamar después de las 18hs."></textarea>
+      </div>
+    </div>
+
+    <div class="mactions">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()">Guardar contacto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: DELETE ── -->
+<div class="mbd" id="delBd" onclick="delBdClose(event)">
+  <div class="modal modal-sm">
+    <div class="mhd">
+      <h2>Eliminar contacto</h2>
+      <button class="mbtn-x" onclick="closeDelModal()">×</button>
+    </div>
+    <p class="del-body">¿Eliminar a <strong id="delName"></strong>? Esta acción no se puede deshacer.</p>
+    <div class="mactions">
+      <button class="btn-ghost"  onclick="closeDelModal()">Cancelar</button>
+      <button class="btn-del-ok" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── STATE ──────────────────────────────────────────────────────────
+  let clients    = JSON.parse(localStorage.getItem('crm_rafael') || '[]');
+  let editingId  = null;
+  let deletingId = null;
+  let sortCol    = 'fecha';
+  let sortAsc    = true;
+  let dateFilter = 'all';
+
+  // Demo data if empty
+  if (!clients.length) {
+    clients = [
+      { id: uid(), nombre: 'Lucía Fernández',  tel: '+54 9 351 234-5678', estado: 'inter',   fecha: '2026-06-28', tipo: 'empleado',        origen: 'instagram', obs: 'Interesada en Swiss Medical. Trabaja en municipalidad. Llamar por la tarde.' },
+      { id: uid(), nombre: 'Marcos Villalba',  tel: '+54 9 351 345-6789', estado: 'seguim',  fecha: '2026-06-24', tipo: 'monotributista',   origen: 'referido',  obs: 'Lo refirió Claudia. Quiere plan individual, presupuesto hasta $45.000.' },
+      { id: uid(), nombre: 'Sofía Roldán',     tel: '+54 9 351 456-7890', estado: 'nuevo',   fecha: '2026-07-02', tipo: 'particular',       origen: 'whatsapp',  obs: '' },
+      { id: uid(), nombre: 'Diego Herrera',    tel: '+54 9 351 567-8901', estado: 'cerrado', fecha: '',            tipo: 'empleado',        origen: 'llamada',   obs: 'Cerró con OSDE 210. Derivación exitosa desde PAMI.' },
+      { id: uid(), nombre: 'Paula Contreras',  tel: '+54 9 351 678-9012', estado: 'noint',   fecha: '',            tipo: 'particular',      origen: 'instagram', obs: 'Ya tiene cobertura privada, no quiere cambiar.' },
+      { id: uid(), nombre: 'Tomás Aguirre',    tel: '+54 9 351 789-0123', estado: 'seguim',  fecha: '2026-06-20', tipo: 'monotributista',   origen: 'whatsapp',  obs: 'Vence el mes que viene con su prepaga actual. Urgente.' },
+    ];
+    save();
+  }
+
+  function uid()  { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  function save() { localStorage.setItem('crm_rafael', JSON.stringify(clients)); }
+
+  // ── THEME ──────────────────────────────────────────────────────────
+  const savedTheme = localStorage.getItem('crm_rafael_theme') || 'dark';
+  setTheme(savedTheme);
+
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('crm_rafael_theme', t);
+    document.getElementById('iconSun').style.display  = t === 'dark'  ? 'block' : 'none';
+    document.getElementById('iconMoon').style.display = t === 'light' ? 'block' : 'none';
+  }
+  function toggleTheme() {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // ── DATE FILTER ────────────────────────────────────────────────────
+  function setDateFilter(df) {
+    dateFilter = df;
+    document.querySelectorAll('.dpill').forEach(p => p.classList.toggle('active', p.dataset.df === df));
+    render();
+  }
+
+  function getToday() { return new Date().toISOString().split('T')[0]; }
+  function getWeekEnd() {
+    const d = new Date(); d.setDate(d.getDate() + 7);
+    return d.toISOString().split('T')[0];
+  }
+
+  function matchDateFilter(c) {
+    const f = c.fecha || '';
+    const today = getToday();
+    const weekEnd = getWeekEnd();
+    switch(dateFilter) {
+      case 'overdue': return f && f < today && c.estado !== 'cerrado' && c.estado !== 'noint';
+      case 'today':   return f === today;
+      case 'week':    return f >= today && f <= weekEnd;
+      case 'nodate':  return !f;
+      default:        return true;
+    }
+  }
+
+  // ── STATS ──────────────────────────────────────────────────────────
+  function renderStats() {
+    const today   = getToday();
+    const total   = clients.length;
+    const seguim  = clients.filter(c => c.estado === 'seguim').length;
+    const inter   = clients.filter(c => c.estado === 'inter').length;
+    const cerrado = clients.filter(c => c.estado === 'cerrado').length;
+    const venc    = clients.filter(c => c.fecha && c.fecha < today && c.estado !== 'cerrado' && c.estado !== 'noint').length;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="sc c-blue">
+        <div class="sc-bar"></div>
+        <div class="sc-label">Total contactos</div>
+        <div class="sc-val">${total}</div>
+      </div>
+      <div class="sc c-amber">
+        <div class="sc-bar"></div>
+        <div class="sc-label">En seguimiento</div>
+        <div class="sc-val">${seguim}</div>
+      </div>
+      <div class="sc c-green">
+        <div class="sc-bar"></div>
+        <div class="sc-label">Interesados</div>
+        <div class="sc-val">${inter}</div>
+      </div>
+      <div class="sc c-teal">
+        <div class="sc-bar"></div>
+        <div class="sc-label">Cerrados</div>
+        <div class="sc-val">${cerrado}</div>
+      </div>
+      <div class="sc c-red">
+        <div class="sc-bar"></div>
+        <div class="sc-label">Vencidos</div>
+        <div class="sc-val">${venc}</div>
+        <div class="sc-sub">${venc > 0 ? 'Requieren atención' : 'Todo al día ✓'}</div>
+      </div>
+    `;
+  }
+
+  // ── TABLE ──────────────────────────────────────────────────────────
+  const badgeMap = {
+    nuevo:   ['b-nuevo',   'Nuevo'],
+    seguim:  ['b-seguim',  'Seguimiento'],
+    inter:   ['b-inter',   'Interesado'],
+    cerrado: ['b-cerrado', 'Cerrado'],
+    noint:   ['b-noint',   'No interesa'],
+  };
+  const tipoLabel = { empleado:'Empleado', monotributista:'Monotributista', particular:'Particular' };
+  const origenLabel = { whatsapp:'WhatsApp', instagram:'Instagram', referido:'Referido', llamada:'Llamada', otro:'Otro' };
+
+  function dateClass(f) {
+    if (!f) return '';
+    const today = getToday();
+    return f < today ? 'overdue' : f === today ? 'today' : '';
+  }
+  function rowClass(c) {
+    const today = getToday();
+    if (c.fecha && c.fecha < today && c.estado !== 'cerrado' && c.estado !== 'noint') return 'row-overdue';
+    if (c.fecha === today) return 'row-today';
+    return '';
+  }
+  function fmtDate(f) {
+    if (!f) return '<span style="color:var(--t3)">—</span>';
+    const [y,m,d] = f.split('-'); return `${d}/${m}/${y}`;
+  }
+
+  function renderTable() {
+    const q   = document.getElementById('search').value.toLowerCase();
+    const est = document.getElementById('fEstado').value;
+    const tip = document.getElementById('fTipo').value;
+    const ori = document.getElementById('fOrigen').value;
+
+    let data = clients.filter(c => {
+      const matchQ   = !q || c.nombre.toLowerCase().includes(q) || (c.tel||'').includes(q) || (c.obs||'').toLowerCase().includes(q);
+      const matchE   = !est || c.estado === est;
+      const matchT   = !tip || c.tipo === tip;
+      const matchO   = !ori || c.origen === ori;
+      const matchDF  = matchDateFilter(c);
+      return matchQ && matchE && matchT && matchO && matchDF;
+    });
+
+    data.sort((a,b) => {
+      let va = (a[sortCol]||'').toLowerCase(), vb = (b[sortCol]||'').toLowerCase();
+      if (sortCol === 'fecha') { va = va || '9999-99-99'; vb = vb || '9999-99-99'; }
+      return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+
+    document.getElementById('tableCount').textContent = `${data.length} de ${clients.length}`;
+
+    const tbody = document.getElementById('tbody');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="6">
+        <div class="empty">
+          <svg fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+            <path d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/>
+          </svg>
+          <p>Sin contactos que coincidan con los filtros.</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(c => {
+      const [bc, bl] = badgeMap[c.estado] || ['b-noint', c.estado];
+      const dc  = dateClass(c.fecha);
+      const rc  = rowClass(c);
+      const tip = tipoLabel[c.tipo] || '';
+      const ori = origenLabel[c.origen] || '';
+      const obs = (c.obs || '').trim();
+
+      return `<tr class="${rc}">
+        <td>
+          <div class="td-name">${esc(c.nombre)}</div>
+          ${obs ? `<div class="td-obs" title="${esc(obs)}">📝 ${esc(obs.slice(0,70))}${obs.length>70?'…':''}</div>` : ''}
+          ${tip ? `<div class="td-tipo">${tip}</div>` : ''}
+        </td>
+        <td class="td-phone hide-sm">${esc(c.tel||'')}</td>
+        <td><span class="badge ${bc}">${bl}</span></td>
+        <td class="td-date ${dc}">${fmtDate(c.fecha)}</td>
+        <td class="td-origen hide-sm">${ori ? esc(ori) : '<span style="color:var(--t3)">—</span>'}</td>
+        <td><div class="actions">
+          <button class="bi" title="Editar" onclick="openModal('${c.id}')">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586Z"/>
+            </svg>
+          </button>
+          <button class="bi del" title="Eliminar" onclick="openDelModal('${c.id}')">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── SORT ───────────────────────────────────────────────────────────
+  function sortBy(col) {
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    ['nombre','tel','estado','fecha'].forEach(c => {
+      document.getElementById('th-'+c)?.classList.toggle('sorted', c === sortCol);
+    });
+    renderTable();
+  }
+
+  // ── MODAL ──────────────────────────────────────────────────────────
+  function openModal(id = null) {
+    editingId = id;
+    document.getElementById('mTitle').textContent = id ? 'Editar contacto' : 'Nuevo contacto';
+    const c = id ? clients.find(x => x.id === id) : null;
+    document.getElementById('fNombre').value   = c?.nombre    || '';
+    document.getElementById('fTel').value      = c?.tel       || '';
+    document.getElementById('fEstadoM').value  = c?.estado    || 'nuevo';
+    document.getElementById('fTipoM').value    = c?.tipo      || '';
+    document.getElementById('fOrigenM').value  = c?.origen    || '';
+    document.getElementById('fFecha').value    = c?.fecha     || '';
+    document.getElementById('fObs').value      = c?.obs       || '';
+    document.getElementById('mbd').classList.add('open');
+    setTimeout(() => document.getElementById('fNombre').focus(), 80);
+  }
+
+  function closeModal()   { document.getElementById('mbd').classList.remove('open'); }
+  function bdClose(e)     { if (e.target === e.currentTarget) closeModal(); }
+
+  function saveClient() {
+    const nombre = document.getElementById('fNombre').value.trim();
+    const tel    = document.getElementById('fTel').value.trim();
+    const estado = document.getElementById('fEstadoM').value;
+    const tipo   = document.getElementById('fTipoM').value;
+    const origen = document.getElementById('fOrigenM').value;
+    const fecha  = document.getElementById('fFecha').value;
+    const obs    = document.getElementById('fObs').value.trim();
+
+    if (!nombre) { document.getElementById('fNombre').focus(); return; }
+    if (!tel)    { document.getElementById('fTel').focus(); return; }
+
+    if (editingId) {
+      const idx = clients.findIndex(c => c.id === editingId);
+      clients[idx] = { ...clients[idx], nombre, tel, estado, tipo, origen, fecha, obs };
+      toast('Contacto actualizado ✓');
+    } else {
+      clients.push({ id: uid(), nombre, tel, estado, tipo, origen, fecha, obs });
+      toast('Contacto agregado ✓');
+    }
+    save(); closeModal(); render();
+  }
+
+  // ── DELETE ─────────────────────────────────────────────────────────
+  function openDelModal(id) {
+    deletingId = id;
+    document.getElementById('delName').textContent = clients.find(c => c.id === id)?.nombre || '';
+    document.getElementById('delBd').classList.add('open');
+  }
+  function closeDelModal()  { document.getElementById('delBd').classList.remove('open'); }
+  function delBdClose(e)    { if (e.target === e.currentTarget) closeDelModal(); }
+  function confirmDelete() {
+    clients = clients.filter(c => c.id !== deletingId);
+    save(); closeDelModal(); render();
+    toast('Contacto eliminado');
+  }
+
+  // ── TOAST ──────────────────────────────────────────────────────────
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ── KEYBOARD ───────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeDelModal(); }
+    if (e.key === 'Enter' && document.getElementById('mbd').classList.contains('open') && e.target.tagName !== 'TEXTAREA') saveClient();
+  });
+
+  // ── RENDER ─────────────────────────────────────────────────────────
+  function render() { renderStats(); renderTable(); }
+  render();
+  document.getElementById('th-fecha').classList.add('sorted');
+</script>
+</body>
+</html>
