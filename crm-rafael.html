@@ -308,7 +308,7 @@
       border-radius: 14px; padding: 1.75rem;
       width: 100%; max-width: 480px;
       box-shadow: 0 24px 64px rgba(0,0,0,.4);
-      animation: mIn .22s cubic-bezier(.34,1.4,.64,1);
+      animation: mIn .22s cubic-bezier(.22,1,.36,1);
       max-height: 90vh; overflow-y: auto;
     }
     .modal-sm { max-width: 380px; }
@@ -393,7 +393,7 @@
       font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 500;
       box-shadow: 0 8px 32px rgba(0,0,0,.25);
       transform: translateY(80px) scale(.95); opacity: 0;
-      transition: all .3s cubic-bezier(.34,1.4,.64,1);
+      transition: all .3s cubic-bezier(.22,1,.36,1);
     }
     #toast.show { transform: translateY(0) scale(1); opacity: 1; }
 
@@ -607,30 +607,51 @@
 
 <div id="toast"></div>
 
+<!-- Loading overlay -->
+<div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:14px;">
+  <div style="width:38px;height:38px;border:3px solid rgba(255,255,255,0.15);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;"></div>
+  <div style="color:rgba(255,255,255,0.7);font-family:Outfit,sans-serif;font-size:14px;letter-spacing:.06em;">Sincronizando...</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
 <script>
+  // ── CONFIG ─────────────────────────────────────────────────────────
+  const SHEET_URL  = 'https://script.google.com/macros/s/AKfycbz-N5kzzIrCt0vAveRAGW220kUW9mmaK6UBEL4JPbRcgiEEXnm9TKxXGuXpBNed5SX_ow/exec';
+  const SHEET_NAME = 'Rafael';
+
   // ── STATE ──────────────────────────────────────────────────────────
-  let clients    = JSON.parse(localStorage.getItem('crm_rafael') || '[]');
+  let clients    = [];
   let editingId  = null;
   let deletingId = null;
   let sortCol    = 'fecha';
   let sortAsc    = true;
   let dateFilter = 'all';
 
-  // Demo data if empty
-  if (!clients.length) {
-    clients = [
-      { id: uid(), nombre: 'Lucía Fernández',  tel: '+54 9 351 234-5678', estado: 'inter',   fecha: '2026-06-28', tipo: 'empleado',        origen: 'instagram', obs: 'Interesada en Swiss Medical. Trabaja en municipalidad. Llamar por la tarde.' },
-      { id: uid(), nombre: 'Marcos Villalba',  tel: '+54 9 351 345-6789', estado: 'seguim',  fecha: '2026-06-24', tipo: 'monotributista',   origen: 'referido',  obs: 'Lo refirió Claudia. Quiere plan individual, presupuesto hasta $45.000.' },
-      { id: uid(), nombre: 'Sofía Roldán',     tel: '+54 9 351 456-7890', estado: 'nuevo',   fecha: '2026-07-02', tipo: 'particular',       origen: 'whatsapp',  obs: '' },
-      { id: uid(), nombre: 'Diego Herrera',    tel: '+54 9 351 567-8901', estado: 'cerrado', fecha: '',            tipo: 'empleado',        origen: 'llamada',   obs: 'Cerró con OSDE 210. Derivación exitosa desde PAMI.' },
-      { id: uid(), nombre: 'Paula Contreras',  tel: '+54 9 351 678-9012', estado: 'noint',   fecha: '',            tipo: 'particular',      origen: 'instagram', obs: 'Ya tiene cobertura privada, no quiere cambiar.' },
-      { id: uid(), nombre: 'Tomás Aguirre',    tel: '+54 9 351 789-0123', estado: 'seguim',  fecha: '2026-06-20', tipo: 'monotributista',   origen: 'whatsapp',  obs: 'Vence el mes que viene con su prepaga actual. Urgente.' },
-    ];
-    save();
+  function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+  // ── GOOGLE SHEETS API ──────────────────────────────────────────────
+  async function api(params) {
+    const url = SHEET_URL + '?' + new URLSearchParams({ sheetName: SHEET_NAME, ...params });
+    const res = await fetch(url);
+    return res.json();
   }
 
-  function uid()  { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-  function save() { localStorage.setItem('crm_rafael', JSON.stringify(clients)); }
+  function setLoading(on) {
+    document.getElementById('loadingOverlay').style.display = on ? 'flex' : 'none';
+  }
+
+  async function loadClients() {
+    setLoading(true);
+    try {
+      clients = await api({ action: 'list' });
+      if (!Array.isArray(clients)) clients = [];
+    } catch(e) {
+      toast('Sin conexión — revisá el URL ⚠');
+      clients = [];
+    }
+    setLoading(false);
+    render();
+  }
 
   // ── THEME ──────────────────────────────────────────────────────────
   const savedTheme = localStorage.getItem('crm_rafael_theme') || 'dark';
@@ -841,7 +862,7 @@
   function closeModal()   { document.getElementById('mbd').classList.remove('open'); }
   function bdClose(e)     { if (e.target === e.currentTarget) closeModal(); }
 
-  function saveClient() {
+  async function saveClient() {
     const nombre = document.getElementById('fNombre').value.trim();
     const tel    = document.getElementById('fTel').value.trim();
     const estado = document.getElementById('fEstadoM').value;
@@ -853,15 +874,24 @@
     if (!nombre) { document.getElementById('fNombre').focus(); return; }
     if (!tel)    { document.getElementById('fTel').focus(); return; }
 
-    if (editingId) {
-      const idx = clients.findIndex(c => c.id === editingId);
-      clients[idx] = { ...clients[idx], nombre, tel, estado, tipo, origen, fecha, obs };
-      toast('Contacto actualizado ✓');
-    } else {
-      clients.push({ id: uid(), nombre, tel, estado, tipo, origen, fecha, obs });
-      toast('Contacto agregado ✓');
+    closeModal();
+    setLoading(true);
+    try {
+      if (editingId) {
+        const idx = clients.findIndex(c => c.id === editingId);
+        const updated = { ...clients[idx], nombre, tel, estado, tipo, origen, fecha, obs };
+        await api({ action: 'update', data: JSON.stringify(updated) });
+        toast('Contacto actualizado ✓');
+      } else {
+        const newClient = { id: uid(), nombre, tel, estado, tipo, origen, fecha, obs };
+        await api({ action: 'add', data: JSON.stringify(newClient) });
+        toast('Contacto agregado ✓');
+      }
+      await loadClients();
+    } catch(e) {
+      toast('Error al guardar ⚠');
+      setLoading(false);
     }
-    save(); closeModal(); render();
   }
 
   // ── DELETE ─────────────────────────────────────────────────────────
@@ -872,10 +902,17 @@
   }
   function closeDelModal()  { document.getElementById('delBd').classList.remove('open'); }
   function delBdClose(e)    { if (e.target === e.currentTarget) closeDelModal(); }
-  function confirmDelete() {
-    clients = clients.filter(c => c.id !== deletingId);
-    save(); closeDelModal(); render();
-    toast('Contacto eliminado');
+  async function confirmDelete() {
+    closeDelModal();
+    setLoading(true);
+    try {
+      await api({ action: 'delete', id: deletingId });
+      toast('Contacto eliminado');
+      await loadClients();
+    } catch(e) {
+      toast('Error al eliminar ⚠');
+      setLoading(false);
+    }
   }
 
   // ── TOAST ──────────────────────────────────────────────────────────
@@ -894,7 +931,7 @@
 
   // ── RENDER ─────────────────────────────────────────────────────────
   function render() { renderStats(); renderTable(); }
-  render();
+  loadClients();
   document.getElementById('th-fecha').classList.add('sorted');
 </script>
 </body>
